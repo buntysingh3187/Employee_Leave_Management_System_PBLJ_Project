@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>My Profile</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        body { background: linear-gradient(135deg, #F5E6D3 0%, #E8D5C4 100%); min-height: 100vh; }
+        .section { padding: 1.5rem; }
+        .page-header {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px rgba(139,111,71,0.3);
+        }
+        .page-header h1 { color: #F5E6D3; font-weight: 700; margin-bottom: 0.5rem; }
+        .page-header p { color: #F5E6D3; opacity: 0.9; margin-top: 0; }
+        .content-box {
+            background: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 16px rgba(139,111,71,0.15);
+            margin-bottom: 2rem;
+        }
+        .content-box h2 {
+            color: #8B6F47;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid #E8D5C4;
+        }
+        .info-row {
+            display: flex;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #F5E6D3;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #6B5642;
+            width: 150px;
+        }
+        .info-value {
+            color: #8B6F47;
+        }
+        .form-container .label {
+            color: #6B5642;
+            font-weight: 600;
+        }
+        .form-container .input {
+            border: 2px solid #E8D5C4;
+            border-radius: 8px;
+        }
+        .form-container .input:focus {
+            border-color: #8B6F47;
+            box-shadow: 0 0 0 3px rgba(139,111,71,0.1);
+        }
+        .submit-button {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+        .submit-button:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139,111,71,0.4);
+        }
+        .back-button {
+            background: #E8D5C4;
+            color: #6B5642;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        .back-button:hover {
+            background: #D4A574;
+            color: white;
+        }
+        body { margin: 0; padding: 0; }
+        .section { padding: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div th:replace="fragments/navbar :: body"></div>
+    <section class="section">
+        <div class="page-header">
+            <h1 class="title is-3">My Profile</h1>
+            <p>View your information and change your password</p>
+        </div>
+
+        <div th:if="${success}" class="notification is-success is-light" th:text="${success}"></div>
+        <div th:if="${error}" class="notification is-danger is-light" th:text="${error}"></div>
+
+        <!-- Profile Information -->
+        <div class="content-box">
+            <h2 class="title is-4">Profile Information</h2>
+            <div class="info-row">
+                <div class="info-label">Username:</div>
+                <div class="info-value" th:text="${user.username}">username</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Full Name:</div>
+                <div class="info-value" th:text="${user.fullName}">Full Name</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Email:</div>
+                <div class="info-value" th:text="${user.email}">email@example.com</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Department:</div>
+                <div class="info-value" th:text="${user.department?.name ?: 'N/A'}">Department</div>
+            </div>
+            <div class="info-row" style="border-bottom: none;">
+                <div class="info-label">Roles:</div>
+                <div class="info-value">
+                    <span class="tag is-info" th:each="role : ${user.roles}" th:text="${role.name}" style="margin-right: 0.3rem; background: #8B6F47; color: white;">ROLE</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Change Password Form -->
+        <div class="content-box form-container">
+            <h2 class="title is-4">Change Password</h2>
+            <form action="/profile/change-password" method="post">
+                <div class="field">
+                    <label class="label">Current Password</label>
+                    <div class="control">
+                        <input class="input" type="password" name="currentPassword" placeholder="Enter current password" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">New Password</label>
+                    <div class="control">
+                        <input class="input" type="password" name="newPassword" placeholder="Enter new password (min 6 characters)" required minlength="6">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">Confirm New Password</label>
+                    <div class="control">
+                        <input class="input" type="password" name="confirmPassword" placeholder="Re-enter new password" required minlength="6">
+                    </div>
+                </div>
+
+                <div class="field is-grouped" style="margin-top: 2rem;">
+                    <div class="control">
+                        <button type="submit" class="button submit-button">
+                            Change Password
+                        </button>
+                    </div>
+                    <div class="control">
+                        <a href="javascript:history.back()" class="button back-button">
+                            Back
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+</body>
+</html>

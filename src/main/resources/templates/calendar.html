@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Calendar</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
+    <style>
+        body { background: linear-gradient(135deg, #F5E6D3 0%, #E8D5C4 100%); min-height: 100vh; }
+        .section { padding: 1.5rem; }
+        .page-header {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px rgba(139,111,71,0.3);
+        }
+        .page-header h1 { color: #F5E6D3; font-weight: 700; }
+        .calendar-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 16px rgba(139,111,71,0.15);
+        }
+        #calendar {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        .fc .fc-button-primary {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            border: none;
+            color: #F5E6D3;
+        }
+        .fc .fc-button-primary:hover {
+            background: linear-gradient(135deg, #6B5642 0%, #8B6F47 100%);
+        }
+        .fc .fc-button-primary:not(:disabled).fc-button-active {
+            background: #6B5642;
+        }
+        .modal-card-head {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            border: none;
+        }
+        .modal-card-title {
+            color: #F5E6D3;
+        }
+        .delete {
+            background: rgba(245,230,211,0.3);
+        }
+        body { margin: 0; padding: 0; }
+        .section { padding: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div th:replace="fragments/navbar :: body"></div>
+    <section class="section">
+    <div class="page-header">
+        <h1 class="title is-3"><i class="fas fa-calendar-alt"></i> Approved Leaves Calendar</h1>
+        <p>View team leaves in an interactive calendar format</p>
+    </div>
+    <div class="calendar-container">
+        <div id="calendar"></div>
+    </div>
+    </section>
+    
+        <!-- Event detail modal -->
+        <div class="modal" id="event-modal">
+            <div class="modal-background"></div>
+            <div class="modal-card">
+                <header class="modal-card-head">
+                    <p class="modal-card-title" id="modal-title">Leave Details</p>
+                    <button class="delete" aria-label="close" id="modal-close"></button>
+                </header>
+                <section class="modal-card-body">
+                    <div class="content">
+                        <p><strong><i class="fas fa-user"></i> Employee:</strong> <span id="modal-employee"></span></p>
+                        <p><strong><i class="fas fa-tag"></i> Type:</strong> <span id="modal-type"></span></p>
+                        <p><strong><i class="fas fa-check-circle"></i> Status:</strong> <span id="modal-status"></span></p>
+                        <p><strong><i class="fas fa-clock"></i> Days:</strong> <span id="modal-days"></span></p>
+                        <p><strong><i class="fas fa-calendar-check"></i> Start:</strong> <span id="modal-start"></span></p>
+                        <p><strong><i class="fas fa-calendar-times"></i> End:</strong> <span id="modal-end"></span></p>
+                        <p id="modal-reason-container" style="display: none;"><strong><i class="fas fa-comment"></i> Reason:</strong> <span id="modal-reason"></span></p>
+                        <p id="modal-comment-container" style="display: none;"><strong><i class="fas fa-comment-dots"></i> Manager Comment:</strong> <span id="modal-comment"></span></p>
+                        <p id="modal-document-container" style="display: none;">
+                            <strong><i class="fas fa-file-alt"></i> Document:</strong> 
+                            <a id="modal-view-doc" href="#" target="_blank" class="button is-small is-info">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                            <a id="modal-download-doc" href="#" class="button is-small is-link">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </p>
+                    </div>
+                </section>
+                <footer class="modal-card-foot">
+                    <button class="button" id="modal-close-2" style="background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%); color: #F5E6D3;">Close</button>
+                </footer>
+            </div>
+        </div>
+    <div class="mt-4"></div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Calendar page loaded');
+        var calendarEl = document.getElementById('calendar');
+        console.log('Calendar element:', calendarEl);
+        
+        if (typeof FullCalendar === 'undefined') {
+            console.error('FullCalendar library not loaded!');
+            calendarEl.innerHTML = '<div class="notification is-danger"><strong>Error:</strong> Calendar library failed to load. Please refresh the page.</div>';
+            return;
+        }
+        
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            height: 'auto',
+            initialView: 'dayGridMonth',
+            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listWeek' },
+            events: function(info, successCallback, failureCallback) {
+                console.log('Fetching events from /calendar/events');
+                fetch('/calendar/events')
+                    .then(response => {
+                        console.log('Response status:', response.status);
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Events received:', data);
+                        successCallback(data);
+                    })
+                    .catch(error => {
+                        console.error('Error fetching events:', error);
+                        failureCallback(error);
+                    });
+            },
+            eventDisplay: 'block',
+            eventColor: '#3273dc',
+            eventClick: function(info) {
+                // show modal with details
+                var e = info.event;
+                var props = e.extendedProps || {};
+                document.getElementById('modal-title').textContent = e.title || 'Leave Details';
+                // Try to split employee from title if possible
+                var titleParts = (e.title || '').match(/^(.*) \((.*)\)$/);
+                if (titleParts) {
+                    document.getElementById('modal-employee').textContent = titleParts[1];
+                    document.getElementById('modal-type').textContent = titleParts[2];
+                } else {
+                    document.getElementById('modal-employee').textContent = e.title || '';
+                    document.getElementById('modal-type').textContent = props.type || '';
+                }
+                document.getElementById('modal-status').textContent = props.status || '';
+                document.getElementById('modal-days').textContent = props.days || '';
+                document.getElementById('modal-start').textContent = e.start?.toISOString().slice(0,10) || '';
+                // end is exclusive in FullCalendar for allDay events; show previous day as end
+                var endDate = e.end;
+                if (endDate) {
+                    var d = new Date(endDate);
+                    d.setDate(d.getDate() - 1);
+                    document.getElementById('modal-end').textContent = d.toISOString().slice(0,10);
+                } else {
+                    document.getElementById('modal-end').textContent = '';
+                }
+                
+                // Show reason if available
+                var reasonContainer = document.getElementById('modal-reason-container');
+                if (props.reason) {
+                    document.getElementById('modal-reason').textContent = props.reason;
+                    reasonContainer.style.display = 'block';
+                } else {
+                    reasonContainer.style.display = 'none';
+                }
+                
+                // Show manager comment if available
+                var commentContainer = document.getElementById('modal-comment-container');
+                if (props.managerComment) {
+                    document.getElementById('modal-comment').textContent = props.managerComment;
+                    commentContainer.style.display = 'block';
+                } else {
+                    commentContainer.style.display = 'none';
+                }
+                
+                // Show document links if available
+                var docContainer = document.getElementById('modal-document-container');
+                if (props.hasDocument) {
+                    var requestId = props.requestId;
+                    document.getElementById('modal-view-doc').href = '/files/view/' + requestId;
+                    document.getElementById('modal-download-doc').href = '/files/download/' + requestId;
+                    docContainer.style.display = 'block';
+                } else {
+                    docContainer.style.display = 'none';
+                }
+                
+                var modal = document.getElementById('event-modal');
+                modal.classList.add('is-active');
+            }
+        });
+        calendar.render();
+
+        // modal close handlers
+        function closeModal() {
+            var modal = document.getElementById('event-modal');
+            modal.classList.remove('is-active');
+        }
+        document.getElementById('modal-close').addEventListener('click', closeModal);
+        document.getElementById('modal-close-2').addEventListener('click', closeModal);
+    });
+ </script>
+</body>
+</html>
+
+
+

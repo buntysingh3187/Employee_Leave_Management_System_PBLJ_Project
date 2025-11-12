@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Leave Management System</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #D4A574 0%, #8B6F47 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: backgroundShift 15s ease infinite;
+        }
+        @keyframes backgroundShift {
+            0%, 100% { background: linear-gradient(135deg, #D4A574 0%, #8B6F47 100%); }
+            50% { background: linear-gradient(135deg, #8B6F47 0%, #D4A574 100%); }
+        }
+        .hero-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.8s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .main-title {
+            color: #8B6F47;
+            font-weight: 800;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            animation: slideInLeft 0.6s ease;
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .main-subtitle {
+            color: #A0826D;
+            font-size: 1.2rem;
+            animation: slideInRight 0.6s ease;
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .login-card {
+            background: linear-gradient(135deg, #F5E6D3 0%, #E8D5C4 100%);
+            border-radius: 12px;
+            padding: 2.5rem 1.5rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 3px solid transparent;
+            text-decoration: none;
+            display: block;
+            height: 100%;
+            animation: fadeIn 0.6s ease forwards;
+            opacity: 0;
+        }
+        .login-card:nth-child(1) { animation-delay: 0.2s; }
+        .login-card:nth-child(2) { animation-delay: 0.4s; }
+        .login-card:nth-child(3) { animation-delay: 0.6s; }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        .login-card:hover {
+            transform: translateY(-12px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(139,111,71,0.4);
+            border-color: #8B6F47;
+        }
+        .login-card .icon-wrapper {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 8px 16px rgba(139,111,71,0.4);
+            transition: all 0.3s ease;
+            animation: pulse 2s ease infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .login-card:hover .icon-wrapper {
+            transform: rotate(360deg) scale(1.1);
+            box-shadow: 0 12px 24px rgba(139,111,71,0.6);
+        }
+        .login-card .icon-wrapper i {
+            color: #F5E6D3;
+            font-size: 2.5rem;
+        }
+        .login-card h2 {
+            color: #6B5642;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .login-card p {
+            color: #8B6F47;
+            font-size: 0.9rem;
+        }
+        .feature-tag {
+            background: #8B6F47;
+            color: #F5E6D3;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+            margin: 0.5rem 0.2rem;
+            animation: bounceIn 0.6s ease;
+            transition: all 0.3s ease;
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .feature-tag:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(139,111,71,0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-section">
+        <div class="has-text-centered mb-5">
+            <h1 class="main-title">Leave Management System</h1>
+            <p class="main-subtitle">Simple • Efficient • Professional</p>
+            <div class="mt-3">
+                <span class="feature-tag">📊 Real-time Tracking</span>
+                <span class="feature-tag">✅ Quick Approvals</span>
+                <span class="feature-tag">📅 Calendar View</span>
+            </div>
+        </div>
+        
+        <h2 class="title is-4 has-text-centered" style="color: #8B6F47; margin-bottom: 2rem;">Choose Your Login Portal</h2>
+        
+        <div class="columns is-centered is-multiline">
+            <div class="column is-3-desktop is-4-tablet is-12-mobile">
+                <a th:href="@{/login(role='EMPLOYEE')}" class="login-card has-text-centered">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h2 class="title is-5">Employee Login</h2>
+                    <p>Apply for leaves and track your balance</p>
+                </a>
+            </div>
+            <div class="column is-3-desktop is-4-tablet is-12-mobile">
+                <a th:href="@{/login(role='MANAGER')}" class="login-card has-text-centered">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h2 class="title is-5">Manager Login</h2>
+                    <p>Review and approve team leave requests</p>
+                </a>
+            </div>
+            <div class="column is-3-desktop is-4-tablet is-12-mobile">
+                <a th:href="@{/login(role='ADMIN')}" class="login-card has-text-centered">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <h2 class="title is-5">Admin Login</h2>
+                    <p>Complete HR overview and analytics</p>
+                </a>
+            </div>
+        </div>
+        
+        <div class="has-text-centered mt-5" style="color: #A0826D; font-size: 0.85rem;">
+            <p>🔒 Secure Authentication • 💼 Professional Leave Management</p>
+        </div>
+    </div>
+</body>
+</html>

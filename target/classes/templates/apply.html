@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Apply Leave</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+    <style>
+        body { background: linear-gradient(135deg, #F5E6D3 0%, #E8D5C4 100%); min-height: 100vh; }
+        .section { padding: 1.5rem; }
+        .page-header {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px rgba(139,111,71,0.3);
+            animation: slideDown 0.6s ease;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .page-header h1 { color: #F5E6D3; font-weight: 700; }
+        .page-header p { color: #F5E6D3; opacity: 0.9; }
+        .form-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 16px rgba(139,111,71,0.15);
+            animation: fadeInUp 0.8s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .form-container .label {
+            color: #6B5642;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        .form-container .label i { 
+            margin-right: 0.5rem; 
+            color: #A0826D;
+            transition: transform 0.3s ease;
+        }
+        .field:hover .label i {
+            transform: scale(1.2) rotate(10deg);
+        }
+        .form-container .input, .form-container .textarea, .form-container .select select {
+            border: 2px solid #E8D5C4;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .form-container .input:focus, .form-container .textarea:focus, .form-container .select select:focus {
+            border-color: #8B6F47;
+            box-shadow: 0 0 0 3px rgba(139,111,71,0.1);
+            transform: scale(1.01);
+        }
+        .submit-button {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        .submit-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .submit-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        .submit-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 24px rgba(139,111,71,0.5);
+            color: white;
+        }
+        .back-button {
+            background: #E8D5C4;
+            color: #6B5642;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .back-button:hover {
+            background: #D4A574;
+            color: white;
+            transform: translateY(-2px) scale(1.03);
+        }
+        .notification {
+            animation: slideInLeft 0.6s ease;
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        body { margin: 0; padding: 0; }
+        .section { padding: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div th:replace="fragments/navbar :: body"></div>
+    <section class="section">
+    <div class="page-header">
+        <h1 class="title is-3"><i class="fas fa-file-alt"></i> Apply for Leave</h1>
+        <p>Fill in the details below and submit your leave request</p>
+    </div>
+    <div th:if="${error}" class="notification is-danger is-light" style="border-left: 4px solid #C41E3A;" th:text="${error}"></div>
+    <div th:if="${param.applied}" class="notification is-success is-light" style="border-left: 4px solid #28a745;">
+        <strong>Success!</strong> Your leave request has been submitted successfully.
+    </div>
+    <div class="form-container">
+        <form th:action="@{/employee/apply}" method="post" enctype="multipart/form-data">
+            <div class="field">
+                <label class="label"><i class="fas fa-tag"></i> Leave Type</label>
+                <div class="control">
+                    <div class="select is-fullwidth">
+                        <select name="type">
+                            <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="columns">
+                <div class="column">
+                    <div class="field">
+                        <label class="label"><i class="fas fa-calendar-check"></i> Start Date</label>
+                        <div class="control">
+                            <input class="input" type="date" name="start" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="field">
+                        <label class="label"><i class="fas fa-calendar-times"></i> End Date</label>
+                        <div class="control">
+                            <input class="input" type="date" name="end" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="field">
+                <label class="label"><i class="fas fa-comment-alt"></i> Reason</label>
+                <div class="control">
+                    <textarea class="textarea" name="reason" rows="4" placeholder="Please provide a detailed reason for your leave request..." required></textarea>
+                </div>
+                <p class="help" style="color: #A0826D;">Be specific. For sick leave, mention symptoms or attach supporting document.</p>
+            </div>
+            <div class="field">
+                <label class="label"><i class="fas fa-paperclip"></i> Supporting Document (Optional)</label>
+                <div class="control">
+                    <input class="input" type="file" name="doc">
+                </div>
+                <p class="help" style="color: #A0826D;">PDF, JPG, or PNG up to 5MB. Medical certificate recommended for sick leave.</p>
+            </div>
+            <div class="field is-grouped is-grouped-right" style="margin-top: 2rem;">
+                <div class="control">
+                    <a class="button back-button" th:href="@{/employee/dashboard}">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                </div>
+                <div class="control">
+                    <button class="button submit-button" type="submit">
+                        <i class="fas fa-paper-plane"></i> Submit Request
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    </section>
+</body>
+</html>
+
+
+

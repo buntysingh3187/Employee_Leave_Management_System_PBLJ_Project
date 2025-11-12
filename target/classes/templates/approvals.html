@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Manager Approvals</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        body { background: linear-gradient(135deg, #F5E6D3 0%, #E8D5C4 100%); min-height: 100vh; }
+        .section { padding: 1.5rem; }
+        .page-header {
+            background: linear-gradient(135deg, #8B6F47 0%, #6B5642 100%);
+            color: #F5E6D3;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px rgba(139,111,71,0.3);
+        }
+        .page-header h1 { color: #F5E6D3; font-weight: 700; }
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 16px rgba(139,111,71,0.15);
+        }
+        .custom-table {
+            background: transparent;
+        }
+        .custom-table thead th {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            border: none;
+            padding: 1rem;
+            font-weight: 600;
+        }
+        .custom-table tbody tr {
+            background: #FEFDFB;
+            transition: all 0.2s ease;
+        }
+        .custom-table tbody tr:hover {
+            background: #F5E6D3;
+            transform: scale(1.01);
+        }
+        .custom-table tbody td {
+            border: none;
+            border-bottom: 1px solid #E8D5C4;
+            padding: 1rem;
+            color: #6B5642;
+            vertical-align: middle;
+        }
+        .action-form {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin: 0.3rem 0;
+        }
+        .action-form input {
+            border: 2px solid #E8D5C4;
+            border-radius: 6px;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            flex: 1;
+        }
+        .approve-btn {
+            background: linear-gradient(135deg, #48C774 0%, #2D7A4F 100%);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        .approve-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(72,199,116,0.4);
+        }
+        .reject-btn {
+            background: linear-gradient(135deg, #F14668 0%, #C41E3A 100%);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        .reject-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(241,70,104,0.4);
+        }
+        .leave-tag {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .back-button {
+            background: linear-gradient(135deg, #D4A574 0%, #C9B299 100%);
+            color: #6B5642;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139,111,71,0.3);
+            color: white;
+        }
+        body { margin: 0; padding: 0; }
+        .section { padding: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div th:replace="fragments/navbar :: body"></div>
+    <section class="section">
+    <div class="page-header">
+        <h1 class="title is-3"><i class="fas fa-clipboard-check"></i> Pending Approvals</h1>
+        <p>Review and approve/reject leave requests from your team</p>
+    </div>
+    <div class="table-container">
+        <table class="table is-fullwidth custom-table">
+            <thead>
+                <tr>
+                    <th><i class="fas fa-user"></i> Employee</th>
+                    <th><i class="fas fa-tag"></i> Type</th>
+                    <th><i class="fas fa-calendar-alt"></i> Dates</th>
+                    <th><i class="fas fa-clock"></i> Days</th>
+                    <th><i class="fas fa-comment"></i> Reason</th>
+                    <th><i class="fas fa-file-alt"></i> Document</th>
+                    <th><i class="fas fa-tasks"></i> Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            <tr th:each="lr : ${pending}">
+                <td>
+                    <strong th:text="${lr.employee.fullName}">Employee Name</strong>
+                    <div class="is-size-7 has-text-grey" th:text="${lr.employee.email}"></div>
+                </td>
+                <td><span class="tag leave-tag" style="background: #F5E6D3; color: #8B6F47;" th:text="${lr.leaveType}">Type</span></td>
+                <td>
+                    <div><strong th:text="${lr.startDate}">Start</strong></div>
+                    <div class="is-size-7 has-text-grey">to <span th:text="${lr.endDate}">End</span></div>
+                </td>
+                <td><strong th:text="${lr.totalDays}">0</strong> days</td>
+                <td th:text="${lr.reason}">Reason</td>
+                <td>
+                    <span th:if="${lr.documentPath != null}">
+                        <a th:href="@{/files/view/{id}(id=${lr.id})}" target="_blank" class="button is-small is-info">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a th:href="@{/files/download/{id}(id=${lr.id})}" class="button is-small is-link">
+                            <i class="fas fa-download"></i> Download
+                        </a>
+                    </span>
+                    <span th:if="${lr.documentPath == null}" class="has-text-grey">
+                        <i class="fas fa-times"></i> No document
+                    </span>
+                </td>
+                <td>
+                    <form th:action="@{${isHr ? '/hr/approve/' + lr.id : '/manager/approve/' + lr.id}}" method="post" class="action-form">
+                        <input type="text" name="comment" placeholder="Optional comment"/>
+                        <button class="approve-btn" type="submit">
+                            Approve
+                        </button>
+                    </form>
+                    <form th:action="@{${isHr ? '/hr/reject/' + lr.id : '/manager/reject/' + lr.id}}" method="post" class="action-form">
+                        <input type="text" name="comment" placeholder="Reason for rejection"/>
+                        <button class="reject-btn" type="submit">
+                            Reject
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div style="margin-top: 2rem;">
+            <a class="button back-button" th:href="@{${isHr ? '/hr/dashboard' : '/manager/dashboard'}}">
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+    </section>
+</body>
+</html>
+
+
+

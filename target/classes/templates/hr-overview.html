@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>HR Overview</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-p1Cm3Xg1C+7Xq1m3gq5Yq3QeVgq3ZkzG1Q1xQ1G1Q1G1Q1G1Q1G1Q1G1Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        body { background: linear-gradient(135deg, #F5E6D3 0%, #E8D5C4 100%); min-height: 100vh; }
+        .section { padding: 1.5rem; }
+        .hero-gradient {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(139,111,71,0.3);
+        }
+        .hero-gradient .title, .hero-gradient .subtitle { color: #F5E6D3; }
+        .stat-card { 
+            border-radius: 12px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #F9F3EC 100%);
+            box-shadow: 0 4px 12px rgba(139,111,71,0.2);
+            border-top: 4px solid #8B6F47;
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(139,111,71,0.3);
+        }
+        .stat-card .heading { color: #A0826D; font-weight: 600; }
+        .stat-card .title { color: #6B5642; }
+        .avatar {
+            width:40px;
+            height:40px;
+            border-radius:50%;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            font-weight:700;
+            margin-right:.7rem;
+        }
+        .table thead th { 
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            border: none;
+            padding: 1rem;
+        }
+        .table tbody tr {
+            background: #FEFDFB;
+            transition: all 0.2s ease;
+        }
+        .table tbody tr:hover {
+            background: #F5E6D3;
+        }
+        .table tbody td {
+            border: none;
+            border-bottom: 1px solid #E8D5C4;
+        }
+        .button.is-light {
+            background: #E8D5C4;
+            color: #6B5642;
+            border: none;
+            font-weight: 600;
+        }
+        .button.is-light:hover {
+            background: #D4A574;
+            color: white;
+        }
+        .button.is-primary {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            border: none;
+            font-weight: 600;
+        }
+        .button.is-primary:hover {
+            color: white;
+            box-shadow: 0 4px 12px rgba(139,111,71,0.4);
+        }
+        .box {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(139,111,71,0.15);
+        }
+        body { margin: 0; padding: 0; }
+        .section { padding: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div th:replace="fragments/navbar :: body"></div>
+    <section class="section">
+    <div class="hero-gradient mb-4">
+        <div class="level" style="margin-bottom: 0;">
+            <div class="level-left">
+                <div>
+                    <h2 class="title is-3" style="margin-bottom: 0.5rem; color: #F5E6D3;">HR Overview</h2>
+                    <p class="subtitle is-6" style="color: #F5E6D3; opacity: 0.9; margin-top: 0;">Manage all leave requests</p>
+                </div>
+            </div>
+            <div class="level-right">
+                <div class="buttons">
+                    <a class="button is-light" th:href="@{/reports/excel}">Export Excel</a>
+                    <a class="button is-primary" th:href="@{/calendar}">Calendar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="columns is-mobile is-multiline mb-4">
+        <div class="column is-3-tablet is-6-mobile">
+            <div class="box stat-card">
+                <p class="heading">Approved Leaves</p>
+                <p class="title is-4" th:text="${approved.size()}">0</p>
+            </div>
+        </div>
+        <div class="column is-3-tablet is-6-mobile">
+            <div class="box stat-card">
+                <p class="heading">Employees</p>
+                <p class="title is-4">—</p>
+            </div>
+        </div>
+        <div class="column is-3-tablet is-6-mobile">
+            <div class="box stat-card">
+                <p class="heading">Pending</p>
+                <p class="title is-4">—</p>
+            </div>
+        </div>
+        <div class="column is-3-tablet is-6-mobile">
+            <div class="box stat-card">
+                <p class="heading">Export</p>
+                <p class="title is-4">Excel</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="box">
+        <div class="field">
+            <div class="control has-icons-left">
+                <input class="input" id="table-search" type="text" placeholder="Search employee or type...">
+                <span class="icon is-small is-left"><i class="fa-solid fa-magnifying-glass"></i></span>
+            </div>
+        </div>
+
+        <table class="table is-fullwidth is-hoverable is-striped is-small">
+            <thead><tr><th>Employee</th><th>Type</th><th>Start</th><th>End</th><th>Days</th></tr></thead>
+            <tbody id="table-body">
+            <tr th:each="lr : ${approved}">
+                <td>
+                    <span class="avatar" th:text="${#strings.substring(lr.employee.fullName,0,1)}"></span>
+                    <strong th:text="${lr.employee.fullName}">Employee Name</strong>
+                    <div class="is-size-7 has-text-grey" th:text="${lr.employee.email}"></div>
+                </td>
+                <td><span class="tag is-light" th:text="${lr.leaveType}"></span></td>
+                <td th:text="${lr.startDate}"></td>
+                <td th:text="${lr.endDate}"></td>
+                <td th:text="${lr.totalDays}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Simple client-side search for the table
+        document.getElementById('table-search').addEventListener('input', function(e) {
+            var q = e.target.value.toLowerCase();
+            var rows = document.querySelectorAll('#table-body tr');
+            rows.forEach(function(r){
+                var text = r.textContent.toLowerCase();
+                r.style.display = text.indexOf(q) === -1 ? 'none' : '';
+            });
+        });
+    </script>
+    </section>
+</body>
+</html>
+
+
+

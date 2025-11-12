@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        body { background: linear-gradient(135deg, #F5E6D3 0%, #E8D5C4 100%); min-height: 100vh; }
+        .section { padding: 1.5rem; }
+        .dashboard-header {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px rgba(139,111,71,0.3);
+        }
+        .dashboard-header h1 { color: #F5E6D3; font-weight: 700; }
+        .dashboard-header p { color: #F5E6D3; opacity: 0.9; }
+        .section-box {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 16px rgba(139,111,71,0.15);
+            margin-bottom: 1.5rem;
+        }
+        .section-title {
+            color: #8B6F47;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+        .section-title i { margin-right: 0.7rem; color: #A0826D; }
+        .custom-table {
+            background: transparent;
+        }
+        .custom-table thead th {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            border: none;
+            padding: 1rem;
+            font-weight: 600;
+        }
+        .custom-table tbody tr {
+            background: #FEFDFB;
+            transition: all 0.2s ease;
+        }
+        .custom-table tbody tr:hover {
+            background: #F5E6D3;
+            transform: scale(1.01);
+        }
+        .custom-table tbody td {
+            border: none;
+            border-bottom: 1px solid #E8D5C4;
+            padding: 1rem;
+            color: #6B5642;
+        }
+        .leave-tag {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            background: #F5E6D3;
+            color: #8B6F47;
+        }
+        .days-tag {
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 1rem;
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+        }
+        .status-approved { background: #E6F7ED; color: #2D7A4F; }
+        .status-rejected { background: #FFE6E6; color: #C41E3A; }
+        .status-pending { background: #FFF4E6; color: #C17817; }
+        .apply-button {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+        .apply-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139,111,71,0.4);
+            color: white;
+        }
+        body { margin: 0; padding: 0; }
+        .section { padding: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div th:replace="fragments/navbar :: body"></div>
+    <section class="section">
+    <div th:replace="fragments/flash :: body"></div>
+    <div class="dashboard-header">
+        <h1 class="title is-3">
+            <i class="fas fa-home"></i> Welcome, <span th:text="${me.fullName}">User</span>!
+        </h1>
+        <p class="subtitle is-5">
+            <i class="fas fa-building"></i> Department: <span th:text="${me.department != null ? me.department.name : 'N/A'}">N/A</span>
+        </p>
+    </div>
+
+    <div class="section-box">
+        <h2 class="section-title">
+            <i class="fas fa-chart-pie"></i> My Leave Balances
+        </h2>
+        <table class="table is-fullwidth custom-table">
+            <thead>
+                <tr>
+                    <th><i class="fas fa-tag"></i> Leave Type</th>
+                    <th><i class="fas fa-calendar-check"></i> Remaining Days</th>
+                </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${balances}">
+                <td>
+                    <span class="leave-tag" th:text="${b.leaveType}">Type</span>
+                </td>
+                <td>
+                    <span class="days-tag" th:text="${b.remainingDays}">0</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section-box">
+        <div class="is-flex is-justify-content-space-between is-align-items-center" style="margin-bottom: 1.5rem;">
+            <h2 class="section-title" style="margin-bottom: 0;">
+                <i class="fas fa-history"></i> My Leave Requests
+            </h2>
+            <a class="button apply-button" th:href="@{/employee/apply}">
+                <i class="fas fa-plus-circle"></i> Apply Leave
+            </a>
+        </div>
+        <table class="table is-fullwidth custom-table">
+            <thead>
+                <tr>
+                    <th><i class="fas fa-tag"></i> Type</th>
+                    <th><i class="fas fa-calendar-check"></i> Start</th>
+                    <th><i class="fas fa-calendar-times"></i> End</th>
+                    <th><i class="fas fa-clock"></i> Days</th>
+                    <th><i class="fas fa-file-alt"></i> Document</th>
+                    <th><i class="fas fa-info-circle"></i> Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            <tr th:each="lr : ${myLeaves}">
+                <td><span class="leave-tag" th:text="${lr.leaveType}">Type</span></td>
+                <td th:text="${lr.startDate}">Start</td>
+                <td th:text="${lr.endDate}">End</td>
+                <td><strong th:text="${lr.totalDays}">0</strong></td>
+                <td>
+                    <span th:if="${lr.documentPath != null}">
+                        <a th:href="@{/files/view/{id}(id=${lr.id})}" target="_blank" class="button is-small is-info">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </span>
+                    <span th:if="${lr.documentPath == null}" class="has-text-grey is-size-7">
+                        <i class="fas fa-times"></i>
+                    </span>
+                </td>
+                <td>
+                    <span class="tag" 
+                          th:classappend="${lr.status.name()=='APPROVED'} ? 'status-approved' : (${lr.status.name()=='REJECTED'} ? 'status-rejected' : 'status-pending')" 
+                          th:text="${lr.status}">Status</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    </section>
+</body>
+</html>
+
+
+

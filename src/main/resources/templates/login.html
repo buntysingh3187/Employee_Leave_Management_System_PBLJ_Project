@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Login</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+    <style>
+        @keyframes gradientShift {
+            0%, 100% { background: linear-gradient(135deg, #D4A574 0%, #8B6F47 100%); }
+            50% { background: linear-gradient(135deg, #8B6F47 0%, #D4A574 100%); }
+        }
+        body {
+            background: linear-gradient(135deg, #D4A574 0%, #8B6F47 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: gradientShift 12s ease infinite;
+        }
+        .login-container {
+            max-width: 450px;
+            width: 100%;
+            animation: fadeInScale 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .login-header {
+            background: rgba(255,255,255,0.95);
+            padding: 2rem;
+            border-radius: 12px 12px 0 0;
+            text-align: center;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.1);
+        }
+        .login-header h1 {
+            color: #8B6F47;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            animation: slideDown 0.6s ease;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .login-header p {
+            color: #A0826D;
+            font-size: 1rem;
+            animation: fadeIn 0.8s ease 0.2s both;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .login-form {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .login-form .label {
+            color: #6B5642;
+            font-weight: 600;
+        }
+        .login-form .input {
+            border: 2px solid #E8D5C4;
+            border-radius: 8px;
+            padding: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        .login-form .input:focus {
+            border-color: #8B6F47;
+            box-shadow: 0 0 0 3px rgba(139,111,71,0.1);
+            transform: scale(1.02);
+        }
+        .login-button {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        .login-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .login-button:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+        .login-button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 24px rgba(139,111,71,0.5);
+            color: white;
+        }
+        .demo-info {
+            background: linear-gradient(135deg, #FFF8F0 0%, #F5E6D3 100%);
+            border-left: 4px solid #8B6F47;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            animation: slideInLeft 0.8s ease 0.4s both;
+            display: none;
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .demo-info p {
+            color: #6B5642;
+            font-size: 0.9rem;
+            margin: 0.2rem 0;
+        }
+        .demo-info strong {
+            color: #8B6F47;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        .back-link a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .back-link a:hover {
+            color: #F5E6D3;
+        }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <div class="login-header">
+        <h1 class="title is-3"><i class="fas fa-lock"></i> Leave Management</h1>
+        <p class="subtitle is-6" th:if="${param.role == null}">Sign in to continue</p>
+        <p class="subtitle is-6" th:if="${param.role != null}">Sign in as <strong th:text="${param.role}"></strong></p>
+    </div>
+    
+    <div class="login-form">
+        <div th:if="${param.error}" class="notification is-danger is-light" style="border-left: 4px solid #C41E3A;">
+            <i class="fas fa-exclamation-circle"></i> 
+            <span th:if="${param.msg != null}" th:text="${param.msg}">Invalid credentials</span>
+            <span th:if="${param.msg == null}">Invalid username or password.</span>
+        </div>
+        <div th:if="${param.logout}" class="notification is-success is-light" style="border-left: 4px solid #48C774;">
+            <i class="fas fa-check-circle"></i> You have been logged out successfully.
+        </div>
+        
+        <form th:action="@{/login(role=${param.role})}" method="post">
+            <input type="hidden" name="expectedRole" th:value="${param.role}" />
+            <div class="field">
+                <label class="label"><i class="fas fa-user"></i> Username</label>
+                <div class="control">
+                    <input class="input" type="text" name="username" placeholder="Enter your username" required autofocus>
+                </div>
+            </div>
+            <div class="field">
+                <label class="label"><i class="fas fa-key"></i> Password</label>
+                <div class="control">
+                    <input class="input" type="password" name="password" placeholder="Enter your password" required>
+                </div>
+            </div>
+            <div class="field" style="margin-top: 2rem;">
+                <button class="login-button" type="submit">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="back-link">
+        <a th:href="@{/home}"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    </div>
+</div>
+</body>
+</html>
+
+

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        .navbar.is-brown {
+            background: linear-gradient(90deg, #8B6F47 0%, #6B5642 100%);
+        }
+        .navbar.is-brown .navbar-brand .navbar-item {
+            color: #F5E6D3;
+        }
+        .navbar.is-brown .navbar-item, .navbar.is-brown .navbar-link {
+            color: #F5E6D3;
+        }
+        .navbar.is-brown .navbar-item:hover, .navbar.is-brown .navbar-link:hover {
+            background-color: rgba(245,230,211,0.1);
+            color: white;
+        }
+        .navbar.is-brown .navbar-item.is-active {
+            background-color: #D4A574;
+            color: white !important;
+            font-weight: 700;
+            border-bottom: 3px solid #F5E6D3;
+        }
+        .navbar.is-brown .button.is-light {
+            background: #F5E6D3;
+            color: #8B6F47;
+            border: none;
+            font-weight: 600;
+        }
+        .navbar.is-brown .button.is-light:hover {
+            background: white;
+            color: #6B5642;
+        }
+        .navbar.is-brown a.button[href="/profile"] {
+            transition: all 0.3s ease;
+        }
+        .navbar.is-brown a.button[href="/profile"]:hover {
+            background: #D4A574 !important;
+            color: white !important;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar is-brown" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a class="navbar-item" th:href="@{/}" style="font-weight:700;">
+      <span style="font-weight:700;">LM System</span>
+    </a>
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navMenu" style="color: #F5E6D3;">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+   <div id="navMenu" class="navbar-menu">
+     <div class="navbar-start">
+       <a class="navbar-item" th:href="@{/home}" sec:authorize="!isAuthenticated()">Home</a>
+       <a class="navbar-item" th:href="@{/employee/dashboard}" sec:authorize="hasAuthority('EMPLOYEE')">Dashboard</a>
+       <a class="navbar-item" th:href="@{/employee/apply}" sec:authorize="hasAuthority('EMPLOYEE')">Apply</a>
+       <a class="navbar-item" th:href="@{/manager/approvals}" sec:authorize="hasAuthority('MANAGER')">Approvals</a>
+       <a class="navbar-item" th:href="@{/hr/approvals}" sec:authorize="hasAnyAuthority('HR','ADMIN')">Approvals</a>
+       <a class="navbar-item" th:href="@{/hr/overview}" sec:authorize="hasAnyAuthority('HR','ADMIN')">HR Overview</a>
+       <a class="navbar-item" th:href="@{/admin/users}" sec:authorize="hasAuthority('ADMIN')">Users</a>
+       <a class="navbar-item" th:href="@{/calendar}" sec:authorize="isAuthenticated()">Calendar</a>
+     </div>
+    <div class="navbar-end">
+      <div class="navbar-item">
+        <div class="buttons">
+          <a class="button is-light" th:href="@{/login}" sec:authorize="!isAuthenticated()">Login</a>
+          <a class="button" th:href="@{/profile}" style="background: #F5E6D3; color: #8B6F47; border: none; cursor: pointer;" sec:authorize="isAuthenticated()">
+            <strong th:text="${#authentication.principal.fullName} ?: ${#authentication.name}">User</strong>
+          </a>
+          <a class="button is-light" th:href="@{/logout}" sec:authorize="isAuthenticated()">Logout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $burgers = Array.prototype.slice.call(document.querySelectorAll('.navbar-burger'), 0);
+  $burgers.forEach( el => {
+    el.addEventListener('click', () => {
+      const target = el.dataset.target;
+      const $target = document.getElementById(target);
+      el.classList.toggle('is-active');
+      $target.classList.toggle('is-active');
+    });
+  });
+  
+  // Highlight active page in navbar
+  const currentPath = window.location.pathname;
+  const navItems = document.querySelectorAll('.navbar-item[href]');
+  navItems.forEach(item => {
+    const href = item.getAttribute('href');
+    if (href && (currentPath === href || currentPath.startsWith(href + '/') || 
+        (href.includes('/dashboard') && currentPath.includes('/dashboard')) ||
+        (href.includes('/apply') && currentPath.includes('/apply')) ||
+        (href.includes('/approvals') && currentPath.includes('/approvals')) ||
+        (href.includes('/overview') && currentPath.includes('/overview')) ||
+        (href.includes('/calendar') && currentPath.includes('/calendar')) ||
+        (href.includes('/users') && currentPath.includes('/users')) ||
+        (href.includes('/profile') && currentPath.includes('/profile')))) {
+      item.classList.add('is-active');
+    }
+  });
+});
+</script>
+</body>
+</html>
+
+

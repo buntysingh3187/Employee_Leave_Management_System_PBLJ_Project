@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Add New User</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        body { background: linear-gradient(135deg, #F5E6D3 0%, #E8D5C4 100%); min-height: 100vh; }
+        .section { padding: 1.5rem; }
+        .page-header {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px rgba(139,111,71,0.3);
+        }
+        .page-header h1 { color: #F5E6D3; font-weight: 700; }
+        .form-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 16px rgba(139,111,71,0.15);
+        }
+        .form-container .label {
+            color: #6B5642;
+            font-weight: 600;
+        }
+        .form-container .input, .form-container .select select {
+            border: 2px solid #E8D5C4;
+            border-radius: 8px;
+        }
+        .form-container .input:focus, .form-container .select select:focus {
+            border-color: #8B6F47;
+            box-shadow: 0 0 0 3px rgba(139,111,71,0.1);
+        }
+        .submit-button {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: #F5E6D3;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+        .submit-button:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139,111,71,0.4);
+        }
+        .back-button {
+            background: #E8D5C4;
+            color: #6B5642;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        .back-button:hover {
+            background: #D4A574;
+            color: white;
+        }
+        body { margin: 0; padding: 0; }
+        .section { padding: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div th:replace="fragments/navbar :: body"></div>
+    <section class="section">
+        <div class="page-header">
+            <h1 class="title is-3">Add New User</h1>
+            <p>Create a new employee or manager account</p>
+        </div>
+
+        <div th:if="${error}" class="notification is-danger is-light" th:text="${error}"></div>
+
+        <div class="form-container">
+                <form action="/admin/users/add" method="post">
+                    <div class="columns">
+                        <div class="column">
+                            <div class="field">
+                                <label class="label">Username</label>
+                                <div class="control">
+                                    <input class="input" type="text" name="username" placeholder="john.doe" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="column">
+                            <div class="field">
+                                <label class="label">Password</label>
+                                <div class="control">
+                                    <input class="input" type="password" name="password" placeholder="Enter password" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="columns">
+                        <div class="column">
+                            <div class="field">
+                                <label class="label">Full Name</label>
+                                <div class="control">
+                                    <input class="input" type="text" name="fullName" placeholder="John Doe" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="column">
+                            <div class="field">
+                                <label class="label">Email</label>
+                                <div class="control">
+                                    <input class="input" type="email" name="email" placeholder="john.doe@company.com" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="columns">
+                        <div class="column">
+                            <div class="field">
+                                <label class="label">Department</label>
+                                <div class="control">
+                                    <div class="select is-fullwidth">
+                                        <select name="departmentId" required>
+                                            <option value="">Select Department</option>
+                                            <option th:each="dept : ${departments}" 
+                                                    th:value="${dept.id}" 
+                                                    th:text="${dept.name}">Department</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="column">
+                            <div class="field">
+                                <label class="label">Role</label>
+                                <div class="control">
+                                    <div class="select is-fullwidth">
+                                        <select name="roleName" required>
+                                            <option value="">Select Role</option>
+                                            <option value="EMPLOYEE">Employee</option>
+                                            <option value="MANAGER">Manager</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field is-grouped" style="margin-top: 2rem;">
+                        <div class="control">
+                            <button type="submit" class="button submit-button">
+                                Create User
+                            </button>
+                        </div>
+                        <div class="control">
+                            <a href="/admin/users" class="button back-button">
+                                Cancel
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+    </section>
+</body>
+</html>
